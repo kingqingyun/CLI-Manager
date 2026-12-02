@@ -526,9 +526,6 @@ pub fn run() {
                 let handle = app.handle().clone();
                 std::thread::spawn(move || {
                     std::thread::sleep(std::time::Duration::from_millis(750));
-                    if let Err(err) = commands::web_device::auto_start(&handle) {
-                        log::warn!("web device auto-start skipped: {err}");
-                    }
                     if let Err(err) = commands::web_server::auto_start(
                         &handle,
                         handle
@@ -536,6 +533,9 @@ pub fn run() {
                             .inner(),
                     ) {
                         log::warn!("managed Web server auto-start skipped: {err}");
+                    }
+                    if let Err(err) = commands::web_device::auto_start(&handle) {
+                        log::warn!("web device auto-start skipped: {err}");
                     }
                 });
             }
@@ -629,6 +629,7 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             commands::agent_capabilities::agent_capabilities_inspect,
             commands::agent_capabilities::agent_capabilities_probe,
+            commands::agent_capabilities::agent_model_catalog_read,
             commands::extensions::extensions_mcp_capabilities,
             commands::extensions::extensions_mcp_native_preview,
             commands::extensions::extensions_mcp_native_status,
@@ -741,6 +742,7 @@ pub fn run() {
             commands::fs::replay_patch::file_read_replay_patch,
             commands::fs::file_read_project_text,
             commands::fs::file_read_image,
+            commands::fs::file_read_attachment_image,
             commands::fs::file_write_text,
             commands::fs::file_write_project_text,
             commands::fs::file_create_file,
@@ -853,6 +855,7 @@ pub fn run() {
             commands::web_device::web_device_operation_running,
             commands::web_device::web_device_operation_completed,
             commands::web_device::web_device_mobile_ticket,
+            commands::web_device::web_device_download_staged_attachment,
             commands::web_conversation::web_conversation_start,
             commands::web_conversation::web_conversation_is_running,
             commands::web_conversation::web_conversation_history,
@@ -861,6 +864,8 @@ pub fn run() {
             commands::web_server::web_server_start,
             commands::web_server::web_server_stop,
             commands::web_server::web_server_restart,
+            commands::web_remote::web_remote_enable_local,
+            commands::web_remote::web_remote_disable_local,
             commands::system_resources::system_resources_get_snapshot,
             commands::app_memory::app_memory_get_usage,
             commands::app_memory::app_memory_optimize,
