@@ -110,6 +110,8 @@ pub mod ssh_launch;
 pub mod ssh_proxy;
 #[path = "infrastructure/ssh/transport.rs"]
 pub mod ssh_transport;
+#[path = "features/remote/ssh/forward.rs"]
+mod ssh_forward;
 #[path = "features/statusline/agy/mod.rs"]
 pub mod agy_statusline;
 #[path = "features/statusline/mod.rs"]
@@ -637,6 +639,7 @@ pub fn run() {
         .manage(daemon::client::DaemonBridge::new())
         .manage(file_watcher::FileWatcherBridge::new())
         .manage(git_watcher::GitWatcherBridge::new())
+        .manage(ssh_forward::ForwardManager::default())
         .manage(live_server::LiveServerManager::new())
         .manage(commands::subagent_transcript::SubagentTranscriptBridge::new())
         .manage(commands::web_device::WebDeviceManager::new())
@@ -713,6 +716,9 @@ pub fn run() {
             commands::terminal_shell::terminal_shell_icon,
             commands::ssh::ssh_client_status,
             commands::ssh::ssh_resolve_user,
+            ssh_forward::ssh_forward_start,
+            ssh_forward::ssh_forward_list,
+            ssh_forward::ssh_forward_stop,
             commands::ssh::ssh_test_connection,
             commands::ssh::ssh_agent_probe,
             commands::ssh::ssh_agent_available_release,
@@ -868,6 +874,8 @@ pub fn run() {
             commands::web_device::web_device_create_pairing,
             commands::web_device::web_device_clear_pairing,
             commands::web_device::web_device_take_operations,
+            commands::web_device::web_device_wait_bridge_work,
+            commands::web_device::web_device_wait_input_boundary,
             commands::web_device::web_device_take_terminal_commands,
             commands::web_device::web_device_terminal_output,
             commands::web_device::web_device_terminal_status,
@@ -1112,6 +1120,7 @@ pub fn run() {
         .expect("error while building tauri application")
         .run(|app, event| {
             if let tauri::RunEvent::Exit = &event {
+                app.state::<ssh_forward::ForwardManager>().shutdown();
                 app.state::<live_server::LiveServerManager>().shutdown();
                 commands::web_device::shutdown(app);
                 commands::web_server::shutdown(
